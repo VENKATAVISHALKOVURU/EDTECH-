@@ -1,16 +1,11 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { storage } from "./storage";
+import { storage } from "./storage-mock";
 import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 import { api } from "@shared/routes";
 import { z } from "zod";
-import OpenAI from "openai";
+import { getGeminiModel } from "./ai-client";
 import { randomUUID } from "crypto";
-
-const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-});
 
 export async function registerRoutes(
   httpServer: Server,
@@ -109,22 +104,15 @@ export async function registerRoutes(
   app.post(api.ai.parseEvent.path, async (req, res) => {
     try {
       const { description } = req.body;
-      const completion = await openai.chat.completions.create({
-        model: "gpt-5.1",
-        messages: [
-          {
-            role: "system",
-            content: "You are an AI assistant that extracts event details from a description. Return JSON with keys: subject, topic, learningOutcome, title, type (class, abl, hackathon, workshop).",
-          },
-          {
-            role: "user",
-            content: description,
-          },
-        ],
-        response_format: { type: "json_object" },
-      });
-      const result = JSON.parse(completion.choices[0].message.content || "{}");
-      res.json(result);
+      const model = getGeminiModel();
+      const result = await model.generateContent(
+        `Extract event details from this description and return ONLY valid JSON with keys: subject, topic, learningOutcome, title, type (class, abl, hackathon, workshop). Description: ${description}`
+      );
+      const content = result.response.text();
+      // Parse JSON from response
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      const parsedResult = jsonMatch ? JSON.parse(jsonMatch[0]) : {};
+      res.json(parsedResult);
     } catch (err) {
       res.status(500).json({ message: "AI processing failed" });
     }
@@ -133,22 +121,14 @@ export async function registerRoutes(
   app.post(api.ai.reviewSession.path, async (req, res) => {
     try {
       const { rating } = req.body; // In real app, fetch event details using eventId
-      const completion = await openai.chat.completions.create({
-        model: "gpt-5.1",
-        messages: [
-          {
-            role: "system",
-            content: "You are an AI that reviews a class session based on rating. Return JSON with keys: summary, riskLevel, improvements.",
-          },
-          {
-            role: "user",
-            content: `The session was rated: ${rating}`,
-          },
-        ],
-        response_format: { type: "json_object" },
-      });
-      const result = JSON.parse(completion.choices[0].message.content || "{}");
-      res.json(result);
+      const model = getGeminiModel();
+      const result = await model.generateContent(
+        `Review a class session with rating: ${rating}. Return ONLY valid JSON with keys: summary, riskLevel, improvements.`
+      );
+      const content = result.response.text();
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      const parsedResult = jsonMatch ? JSON.parse(jsonMatch[0]) : {};
+      res.json(parsedResult);
     } catch (err) {
       res.status(500).json({ message: "AI processing failed" });
     }

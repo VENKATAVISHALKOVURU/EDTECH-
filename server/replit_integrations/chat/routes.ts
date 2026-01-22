@@ -1,11 +1,6 @@
 import type { Express, Request, Response } from "express";
-import OpenAI from "openai";
+import { getGeminiModel } from "../../ai-client";
 import { chatStorage } from "./storage";
-
-const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-});
 
 export function registerChatRoutes(app: Express): void {
   // Get all conversations
@@ -70,9 +65,9 @@ export function registerChatRoutes(app: Express): void {
 
       // Get conversation history for context
       const messages = await chatStorage.getMessagesByConversation(conversationId);
-      const chatMessages = messages.map((m) => ({
-        role: m.role as "user" | "assistant",
-        content: m.content,
+      const chatHistory = messages.map((m) => ({
+        role: m.role as "user" | "model",
+        parts: [{ text: m.content }],
       }));
 
       // Set up SSE
@@ -80,32 +75,43 @@ export function registerChatRoutes(app: Express): void {
       res.setHeader("Cache-Control", "no-cache");
       res.setHeader("Connection", "keep-alive");
 
-      // Stream response from OpenAI
-      const stream = await openai.chat.completions.create({
-        model: "gpt-5.1",
-        messages: chatMessages,
-        stream: true,
-        max_completion_tokens: 2048,
+      const model = getGeminiModel();
+      const chat = model.startChat({
+        history: chatHistory.slice(0, -1), // Exclude the last user message as it's in the current request
+        generationConfig: {
+          maxOutputTokens: 2048,
+        },
       });
 
-      let fullResponse = "";
+      try {
+        const stream = await chat.sendMessageStream(content);
+        let fullResponse = "";
 
-      for await (const chunk of stream) {
-        const content = chunk.choices[0]?.delta?.content || "";
-        if (content) {
-          fullResponse += content;
-          res.write(`data: ${JSON.stringify({ content })}\n\n`);
+        for await (const chunk of stream.stream) {
+          const text = chunk.text?.() || "";
+          if (text) {
+            fullResponse += text;
+            res.write(`data: ${JSON.stringify({ content: text })}\n\n`);
+          }
+        }
+
+        // Save assistant message
+        await chatStorage.createMessage(conversationId, "assistant", fullResponse);
+
+        res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        res.end();
+      } catch (streamError) {
+        console.error("Stream error:", streamError);
+        // If headers already sent, write to stream
+        if (res.headersSent) {
+          res.write(`data: ${JSON.stringify({ error: "Failed to generate response" })}\n\n`);
+          res.end();
+        } else {
+          res.status(500).json({ error: "Failed to generate response" });
         }
       }
-
-      // Save assistant message
-      await chatStorage.createMessage(conversationId, "assistant", fullResponse);
-
-      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-      res.end();
     } catch (error) {
       console.error("Error sending message:", error);
-      // Check if headers already sent (SSE streaming started)
       if (res.headersSent) {
         res.write(`data: ${JSON.stringify({ error: "Failed to send message" })}\n\n`);
         res.end();

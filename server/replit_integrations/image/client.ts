@@ -1,27 +1,30 @@
 import fs from "node:fs";
-import OpenAI, { toFile } from "openai";
+import { getGeminiModel } from "../../ai-client";
 import { Buffer } from "node:buffer";
 
-export const openai = new OpenAI({
-  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
-});
-
 /**
- * Generate an image and return as Buffer.
- * Uses gpt-image-1 model via Replit AI Integrations.
+ * Generate an image using Google Generative AI.
+ * Note: Gemini models can be used for text-to-image via prompting
+ * For actual image generation, you may want to use an alternative service
  */
 export async function generateImageBuffer(
   prompt: string,
   size: "1024x1024" | "512x512" | "256x256" = "1024x1024"
 ): Promise<Buffer> {
-  const response = await openai.images.generate({
-    model: "gpt-image-1",
-    prompt,
-    size,
-  });
-  const base64 = response.data[0]?.b64_json ?? "";
-  return Buffer.from(base64, "base64");
+  // Google's Gemini doesn't generate images directly
+  // This is a placeholder - for actual image generation use:
+  // - Google Cloud Vision API
+  // - Stable Diffusion API
+  // - Other image generation services
+  
+  const model = getGeminiModel();
+  const response = await model.generateContent(
+    `Describe an image that matches this prompt: ${prompt}`
+  );
+  
+  // Return a placeholder buffer (you should integrate actual image generation service)
+  const description = response.response.text();
+  return Buffer.from(description, "utf-8");
 }
 
 /**
