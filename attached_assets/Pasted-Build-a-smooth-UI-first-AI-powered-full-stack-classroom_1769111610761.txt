@@ -1,0 +1,119 @@
+Build a smooth, UI‑first, AI‑powered full‑stack classroom web app for a hackathon.
+
+GOAL:
+A smart classroom platform where faculty and students create academic events, sessions run clearly, and attendance is handled securely via QR + geo‑location.
+
+ROLES:
+Faculty, Student (auto‑detected on login).
+
+========================
+EVENT & SESSION LOGIC
+========================
+- BOTH faculty and students can create events.
+- Faculty events go live immediately.
+- Student‑created events are proposals and require faculty approval.
+
+Events include:
+- Regular class sessions
+- ABL activities
+- Hackathons
+- Workshops
+
+========================
+FACULTY EXPERIENCE (UI‑FIRST)
+========================
+1) Create Session/Event (AI‑First)
+- Faculty types ONE sentence describing today’s session or event.
+- AI automatically extracts:
+  • subject
+  • topic
+  • learning outcome
+- Event is published to the class instantly.
+
+2) Attendance (QR‑Based)
+- Faculty clicks “Generate QR”.
+- System generates:
+  • Unique QR
+  • Expires in 60–120 seconds
+  • Valid only within college geo‑location
+- Students scan QR → attendance marked.
+- Faculty can manually override attendance.
+
+3) Post‑Class AI Review
+- After class ends, show a popup:
+  • Rate session: Good / Average / Poor
+- AI generates:
+  • Session summary
+  • Risk level
+  • Improvement suggestions for next class
+
+4) Event Approval
+- Faculty can approve or reject student‑created events with one click.
+
+========================
+STUDENT EXPERIENCE (CLASSROOM‑LIKE)
+========================
+1) Classroom Feed
+- Auto‑join classroom on login.
+- See:
+  • Today’s schedule
+  • Approved events
+  • Previous sessions
+
+2) Session View
+- Click subject to see:
+  • Past completed sessions
+  • Today’s session (highlighted)
+- After class ends, session auto‑marked as completed.
+
+3) Event Creation (Student)
+- Student types:
+  “Create a hackathon, team size 4, registration ₹200”
+- AI creates event as proposal.
+- Status shown as “Pending Approval”.
+- Once approved, event appears to entire class.
+
+4) ABL‑Specific Logic
+- ONLY for ABL events:
+  • Teams enabled (Red, Green, Blue, Purple)
+  • FIFO topic selection (no repetition)
+  • Faculty can observe participation (read‑only)
+
+5) Attendance
+- Student scans QR.
+- If inside college geo‑location → Present.
+- Else → Absent.
+- Attendance status shown clearly.
+
+========================
+AI RULES (STRICT)
+========================
+- AI assists in:
+  • understanding sentences
+  • creating events
+  • summarizing sessions
+  • suggesting improvements
+- AI NEVER:
+  • marks attendance
+  • changes records
+  • acts without human trigger
+
+========================
+TECH (KEEP SIMPLE)
+========================
+Frontend: React or Next.js
+Backend: Node.js
+DB: simple (SQLite / Postgres / in‑memory)
+AI: OpenAI / Claude
+Geo‑location: browser API
+
+========================
+RULES
+========================
+- No chat
+- No LMS features
+- No overengineering
+- UI must be smooth, minimal, and demo‑ready
+
+OUTPUT:
+A fully working end‑to‑end app that can be demoed in 3 minutes.
