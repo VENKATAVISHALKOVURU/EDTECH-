@@ -55,7 +55,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <aside className="w-64 bg-white border-r border-border hidden md:flex flex-col sticky top-0 h-screen">
         <div className="p-6">
           <h1 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent font-display tracking-tight">
-            Classroom.AI
+            SMARTEDUCATOR
           </h1>
           <p className="text-xs text-muted-foreground mt-1 font-medium">
             {isFaculty ? "FACULTY PORTAL" : "STUDENT PORTAL"}
@@ -122,7 +122,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Header */}
       <div className="md:hidden fixed top-0 w-full z-50 bg-white border-b border-border p-4 flex items-center justify-between">
-        <h1 className="text-xl font-bold font-display text-primary">Classroom.AI</h1>
+        <h1 className="text-xl font-bold font-display text-primary">SMARTEDUCATOR</h1>
         <Button variant="ghost" size="icon">
            {/* Simple mobile menu trigger would go here */}
            <div className="h-6 w-6 bg-muted rounded-full" />

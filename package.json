@@ -1,6 +1,7 @@
 {
-  "name": "rest-express",
+  "name": "smarteducator",
   "version": "1.0.0",
+  "description": "SMARTEDUCATOR - AI-Powered Classroom Management System",
   "type": "module",
   "license": "MIT",
   "scripts": {

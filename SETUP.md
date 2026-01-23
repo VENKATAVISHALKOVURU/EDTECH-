@@ -1,4 +1,4 @@
-# Classroom-AI Setup Guide
+# SMARTEDUCATOR Setup Guide
 
 ## Database Setup (Supabase)
 
@@ -33,14 +33,14 @@ npm run db:push
 npm run dev
 ```
 
-The app will be available at `http://localhost:3000` or `http://localhost:5173`
+The app will be available at `http://localhost:5173`
 
 ## Features
 
 - ✅ Free Google Gemini AI (No credits needed)
 - ✅ Free Supabase database (PostgreSQL)
-- ✅ Full-stack classroom management app
-- ✅ Chat with AI
+- ✅ AI-powered classroom management system
+- ✅ Chat with Google Gemini AI
 - ✅ Event management
 - ✅ Attendance tracking
 - ✅ QR code scanning
@@ -50,6 +50,6 @@ The app will be available at `http://localhost:3000` or `http://localhost:5173`
 ```
 DATABASE_URL=postgresql://postgres:[PASSWORD]@[PROJECT].supabase.co:5432/postgres
 NODE_ENV=development
-PORT=3000
+PORT=5173
 GOOGLE_API_KEY=your_key_here
 ```

@@ -86,7 +86,7 @@ export default function AuthPage() {
             AI-Powered Learning Platform
           </div>
           <h1 className="text-5xl md:text-6xl font-display font-bold leading-tight">
-            The Future of <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Classroom</span> Management
+            SMARTEDUCATOR <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400">Management</span>
           </h1>
           <p className="text-lg text-gray-300 leading-relaxed">
             Experience seamless attendance tracking, intelligent session planning, and real-time student engagement analytics.
